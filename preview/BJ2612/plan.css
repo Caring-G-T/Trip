@@ -52,3 +52,13 @@ body{padding:0 24px}.shell{display:grid;grid-template-columns:98px minmax(320px,
 .reading .bar{border:0;min-height:52px}
 .reading #secondary{border-bottom:1px solid #deded8;margin-bottom:14px}
 }
+#switcher,#carCalc{border-radius:16px;background:white;padding:16px}
+#carCalc label,#switcher label{display:block;font-size:14px;color:#305753}
+#carCalc input,#carCalc select,#switcher select{display:block;box-sizing:border-box;width:100%;padding:10px;border:1px solid #c5d4cc;background:#f7faf8;border-radius:9px;color:#173d40;margin:5px 0 12px;min-height:44px}
+.amounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#compare p{padding:10px;border-radius:10px;margin:6px 0}
+.chosen{background:#e2efe7;font-weight:650}
+#applyCar{display:block;margin-top:14px;width:100%;min-height:46px}
+#applyCar:disabled{opacity:.55}
+#transport summary{padding:12px 0;cursor:pointer;font-weight:650}
+#transport details{border-bottom:1px solid #d8dfda}
