@@ -38,12 +38,70 @@ all('#schedule section>div:first-child').forEach((el,i)=>{
  el.after(el.querySelector('p'))
 })
 const back=q('.brand a'), city=back.getAttribute('href')
+const transport=q('#transport')
+const title=transport.querySelector('h2')
+const [limits,pickup,routes,returns]=transport.querySelectorAll(':scope > details')
+const legs=routes.querySelectorAll('article')
+const focus=document.createElement('div')
+focus.id='driveFocus'
+title.after(focus)
+const full=document.createElement('details')
+full.innerHTML='<summary>完整自驾攻略 · 取还车、路线、用油与费用</summary>'
+q('#switcher').after(full)
+while(full.nextSibling)full.append(full.nextSibling)
+limits.open=false
+const driveDays=[
+ {pick:'北京站取车',wall:'慕田峪停车',stay:'下山回怀柔'},
+ {ski:'南山滑雪场停车',city:'返京与过夜停车'},
+ {return:'北京站还车'},
+ {south:'打车去北京南站'}]
+function drive(key){
+ const options=driveDays[day]
+ const suffix=key.slice('transport-'.length)
+ const leg=Object.hasOwn(options,suffix)?suffix:Object.keys(options)[0]
+ title.textContent=labels[day].split(' ')[0]+' · '+options[leg]
+ focus.replaceChildren()
+ full.open=false
+ const menu=document.createElement('div')
+ if(Object.keys(options).length>1){
+  menu.innerHTML=links(Object.fromEntries(Object.entries(options).map(([k,v])=>['transport-'+k,v])),'transport-'+leg)
+  focus.append(menu)
+ }
+ const add=node=>focus.append(node.cloneNode(true))
+ const note=text=>{const p=document.createElement('p');p.textContent=text;focus.append(p)}
+ q('#switcher').hidden=day===3
+ if(leg==='pick'){
+  add(limits.querySelector('p'))
+  pickup.querySelectorAll('p').forEach(add)
+ }else if(leg==='south'){
+  note('11:00 前回酒店取行李，打车去北京南站。目标 12:00 到站，遇拥堵提前出发。')
+  note('12:00–12:40 安检、午餐、候车。13:00 乘 G17 返回上海站。')
+  focus.insertAdjacentHTML('beforeend','<a class="jump" href="#rail">查看返程车次 ›</a>')
+ }else if(leg==='return'){
+  focus.insertAdjacentHTML('beforeend','<p class="driveStatus"></p>')
+  add(returns.querySelector('p:last-of-type'))
+ }else{
+  add(legs[{wall:0,stay:1,ski:2,city:3}[leg]])
+  if(leg==='city'){
+   note('周五返城先核对尾号 4、9 限行和实时路况。')
+   focus.insertAdjacentHTML('beforeend','<p class="driveStatus"></p>')
+  }
+ }
+ updateDrive()
+}
+function updateDrive(){
+ const status=focus.querySelector('.driveStatus')
+ if(status)status.textContent=q(day===1?'#evening':'#morning').textContent
+}
+q('#switcher select').addEventListener('change',()=>queueMicrotask(updateDrive))
 function draw(){
  const m=location.hash.match(/^#d([0-3])(?:-([\w-]+))?$/)
  if(m)day=+m[1]
  let key=m?m[2]||'schedule':location.hash.slice(1)||'schedule'
  const shot=Object.hasOwn(shots,key)
  let part=shot?'photo':key
+ if(part.startsWith('transport-'))part='transport'
+ if(part==='transport')drive(key)
  let group=groups.findIndex(([,map])=>Object.hasOwn(map,part))
  if(group<0){group=0;part='schedule'}
  const selected=part==='schedule'
@@ -94,4 +152,5 @@ document.addEventListener('click',e=>{
 addEventListener('popstate',draw)
 wide.addEventListener('change',draw)
 draw()
+queueMicrotask(updateDrive)
 })()

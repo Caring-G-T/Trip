@@ -117,3 +117,8 @@ time{font-variant-numeric:tabular-nums;letter-spacing:.5px}
  .scene svg{width:40%}
  #dates a{padding-inline:1px}
 }
+#driveFocus>div{display:flex;gap:4px}
+#driveFocus>div a{flex:1;padding:12px 2px;text-align:center;font-size:14px;border-radius:10px;background:#e6eee9}
+#driveFocus>div a[aria-current]{color:white;background:#20494b}
+#driveFocus p{margin:12px 0}
+#driveFocus .driveStatus{background:#faebdc;padding:12px;border-radius:12px}
