@@ -13,6 +13,15 @@ const wide=matchMedia('(min-width:960px)')
 const links=(map,sel)=>Object.entries(map).map(([k,v])=>'<a href="#'+k+'" '+(k===sel?'aria-current="page"':'')+'>'+v+'</a>').join('')
 q('#photo h2').insertAdjacentHTML('afterend','<div id="shots"></div>')
 q('#schedule .intro').insertAdjacentHTML('beforeend','　<a href="#review">总览 ›</a>')
+const labels=['12.17 慕田峪','12.18 南山','12.19 故宫','12.20 胡同']
+const picker=document.createElement('select')
+picker.setAttribute('aria-label','筛选用餐日期')
+picker.innerHTML='<option value="all">全部日期</option>'+labels.map((label,i)=>'<option value="'+i+'">'+label+'</option>').join('')
+q('#food h2').after(picker)
+function meals(){
+ all('#food tr').filter(x=>x.querySelector('td')).forEach((x,i)=>x.hidden=picker.value!=='all'&&i!==Number(picker.value))
+}
+picker.addEventListener('change',meals)
 function draw(){
  const m=location.hash.match(/^#d([0-3])(?:-([\w-]+))?$/)
  if(m)day=+m[1]
@@ -30,7 +39,11 @@ function draw(){
  q('#shots').innerHTML=links({photo:'概览',...shots},key)
  all('#photo>article').forEach(x=>x.hidden=x.id!==key)
  all('#photo>table,#photo>p').forEach(x=>x.hidden=shot)
- all('#food tr').filter(x=>x.querySelector('td')).forEach((x,i)=>x.hidden=i!==day)
+ picker.value=String(day)
+ meals()
+ q('.stream').hidden=!selected&&!wide.matches
+ q('.bar a').textContent='‹ 返回 '+labels[day].split(' ')[0]+' 行程'
+ q('.bar a').hidden=selected
  all('#schedule section').forEach((x,i)=>x.hidden=i!==day)
  all('#dates a').forEach((x,i)=>i===day?x.setAttribute('aria-current','date'):x.removeAttribute('aria-current'))
  all('#detail>section').forEach(x=>x.hidden=x.id!==(current==='ledger'?'budget':current))
@@ -49,7 +62,7 @@ document.addEventListener('click',e=>{
  if(!reading)saved=scrollY
  if(change){
  day=+target[1]
- target=reading&& !wide.matches && q('#food').hidden===false?'food':'schedule'
+ target='schedule'
  saved=0
  }
  history.pushState({},'','#d'+day+(target==='schedule'?'':'-'+target))
