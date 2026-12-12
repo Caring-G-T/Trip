@@ -14,14 +14,13 @@ const links=(map,sel)=>Object.entries(map).map(([k,v])=>'<a href="#'+k+'" '+(k==
 q('#photo h2').insertAdjacentHTML('afterend','<div id="shots"></div>')
 q('#schedule .intro').insertAdjacentHTML('beforeend','　<a href="#review">总览 ›</a>')
 const labels=['12.17 慕田峪','12.18 南山','12.19 故宫','12.20 胡同']
-const picker=document.createElement('select')
-picker.setAttribute('aria-label','筛选用餐日期')
-picker.innerHTML='<option value="all">全部日期</option>'+labels.map((label,i)=>'<option value="'+i+'">'+label+'</option>').join('')
-q('#food h2').after(picker)
-function meals(){
- all('#food tr').filter(x=>x.querySelector('td')).forEach((x,i)=>x.hidden=picker.value!=='all'&&i!==Number(picker.value))
+function meals(date){
+ all('#mealTabs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===date)))
+ all('.meal').forEach(x=>x.hidden=date!==4&&Number(x.dataset.day)!==date)
 }
-picker.addEventListener('change',meals)
+q('#mealTabs').addEventListener('click',e=>{
+ if(e.target.matches('button'))meals(Number(e.target.dataset.date))
+})
 function draw(){
  const m=location.hash.match(/^#d([0-3])(?:-([\w-]+))?$/)
  if(m)day=+m[1]
@@ -39,8 +38,7 @@ function draw(){
  q('#shots').innerHTML=links({photo:'概览',...shots},key)
  all('#photo>article').forEach(x=>x.hidden=x.id!==key)
  all('#photo>table,#photo>p').forEach(x=>x.hidden=shot)
- picker.value=String(day)
- meals()
+ meals(day)
  q('.stream').hidden=!selected&&!wide.matches
  q('.bar a').textContent='‹ 返回 '+labels[day].split(' ')[0]+' 行程'
  q('.bar a').hidden=selected
@@ -68,6 +66,7 @@ document.addEventListener('click',e=>{
  history.pushState({},'','#d'+day+(target==='schedule'?'':'-'+target))
  draw()
  if(change)q('.stream').scrollTop=0
+ if(a.dataset.meal){const card=document.getElementById(a.dataset.meal);card.parentElement.querySelectorAll('.meal').forEach(x=>x.classList.toggle('picked',x===card));card.scrollIntoView({block:'start'});return}
  if(!wide.matches&&target!=='ledger')window.scrollTo({top:target==='schedule'?saved:0,behavior:'instant'})
 })
 addEventListener('popstate',draw)
