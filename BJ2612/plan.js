@@ -21,6 +21,23 @@ function meals(date){
 q('#mealTabs').addEventListener('click',e=>{
  if(e.target.matches('button'))meals(Number(e.target.dataset.date))
 })
+const icons=[
+'M5 5h11a3 3 0 0 1 0 6H8a4 4 0 0 0 0 8h11M3 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M16 8l-2.5 5.5L8 16l2.5-5.5Z',
+'M5 15V6Q5 3 9 3h6q4 0 4 3v9q0 3-3 3H8q-3 0-3-3ZM5 11h14M9 14h.2M15 14h.2M8 18l-3 3M16 18l3 3',
+'M5 7l12-4v4M21 12V9q0-2-2-2H5a2 2 0 0 0-2 2v9q0 2 2 2h14q2 0 2-2v-2h-5a2 2 0 0 1 0-4Z',
+'M8 5H5v16h14V5h-3M9 3h6v4H9ZM8 13l3 3 5-5']
+const silhouettes=[
+'M0 98L42 72V52h-4l16-8 16 8h-4v13l45-23V27h-3l13-7 13 7h-3v17l30 14v42H0',
+'M0 98l42-48 9 7 33-42 38 44 15-14 23 29v26H0',
+'M0 100V85h29V64l-9-5q31 0 62-24l3-10 3 10q31 24 62 24l-9 5v21h19v15Z',
+'M0 100V76l36-20 38 20v-9h14V47l-9-4q27 0 38-18 12 18 38 18l-9 4v31h14v22Z']
+all('#schedule section>div:first-child').forEach((el,i)=>{
+ el.classList.add('scene')
+ el.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true" viewBox="0 0 160 100" preserveAspectRatio="none"><circle cx="65" cy="32" r="17" fill="#e78357"/><path fill="#abc4bd" d="M0 93L50 55l27 10 60-48 23 19v64H0"/><path fill="#548782" d="${silhouettes[i]}"/><path fill="#245453" d="M0 100Q60 66 89 78T160 59V100Z"/><path stroke="#fff5de" fill="none" stroke-width="2" d="${['M7 97L54 72 120 45 160 64M51 56v6m6-6v6m62-32v6','M61 45l23-30 20 24-19-11-7 10-1-6Z','M20 59Q54 62 85 36Q114 61 150 59M44 67h82','M79 43q27 0 38-18 12 18 38 18M4 88h74m-60 6h70'][i]}"/></svg>`)
+ el.after(el.querySelector('p'))
+})
+const back=q('.brand a'), city=back.getAttribute('href')
 function draw(){
  const m=location.hash.match(/^#d([0-3])(?:-([\w-]+))?$/)
  if(m)day=+m[1]
@@ -33,6 +50,11 @@ function draw(){
  const current=selected&&wide.matches?['day1','day2','day3','rail'][day]:part
  const side=groups.find(([,map])=>Object.hasOwn(map,current))||groups[0]
  q('#primary').innerHTML=links(Object.fromEntries(groups.map(([label,map],i)=>[i===1?['day1','day2','day3','food'][day]:Object.keys(map)[0],label])),group===1?['day1','day2','day3','food'][day]:Object.keys(groups[group][1])[0])
+ all('#primary a').forEach((a,i)=>a.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i]}"/></svg>`))
+ const nested=!wide.matches&&!selected
+ back.href=nested?'#schedule':city
+ back.textContent=nested?'‹ 行程':'‹ 北京'
+ q('.brand span').textContent=nested?labels[day].split(' ')[0]:'12.17 — 20'
  q('#secondary').innerHTML=links(side[1],current)
  q('#group').textContent=side[0]
  q('#shots').innerHTML=links({photo:'概览',...shots},key)
