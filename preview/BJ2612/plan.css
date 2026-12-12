@@ -69,3 +69,8 @@ body{padding:0 24px}.shell{display:grid;grid-template-columns:98px minmax(320px,
 .meal h3{margin:6px 0;font-size:19px}.meal p{margin:8px 0}.meal a{display:inline-block;padding:11px 7px;font-weight:600;font-size:14px}
 .meal.picked{box-shadow:inset 3px 0 #a34230}
 @media(min-width:960px){#mealTabs{top:58px}.meal{scroll-margin-top:136px}}
+.meal .places{display:flex;justify-content:space-around;background:#eff4ef;border-radius:12px;margin:10px 0 18px}
+.meal details{border-top:1px solid #e1e5dc;padding:6px 0}
+.meal summary{padding:10px 0;font-weight:600;cursor:pointer}
+.meal .hint{padding:12px;background:#faf1e4;color:#734224;border-radius:10px}
+.drink{display:block;margin-top:12px}

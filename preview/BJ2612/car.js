@@ -5,6 +5,7 @@
  const msg=q('#carMsg')
  function calculate(){
   const early=plan.value==='B',method=mode.value
+  q("#drinkPlan").textContent=early?"B · 仅实际完成还车且不再驾驶后，才考虑含酒精款。建议豆之乐配旧墙歌。":"A · 次晨还车，驾驶人仅选确认 0.0% 的饮品。先问豆之乐与绿林间能否满足。"
   const note=early?'B · 18 日晚提前还车仅作模拟，先确认柜机、费用和提前结束权限。':'A · 18 日晚在王府井过夜停车，19 日 08:00 前北京站还车。'
   q('#returnNote').textContent=note
   document.querySelectorAll('.returnInfo').forEach(el=>el.textContent=note)
