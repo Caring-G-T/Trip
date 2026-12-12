@@ -1,0 +1,54 @@
+[hidden]{display:none!important}
+body{color:#193b40;background:#f7f5ee;margin:auto;max-width:1480px;padding:0 16px calc(86px + env(safe-area-inset-bottom));font:16px/1.65 system-ui}
+.brand,.bar{display:flex;align-items:center;justify-content:space-between;font-size:14px;min-height:56px}
+.brand span,small{color:#58706d}
+.shell a,.brand a{text-decoration:none;color:#225853}
+.brand a,.bar a,.jump,.intro a{display:inline-block;padding:10px 0}
+#dates,#primary,#secondary,#shots{display:flex;gap:5px;justify-content:space-between;margin:0;padding:10px 0;background:#f7f5ee;flex-wrap:nowrap}
+#dates,#primary{position:sticky;top:0;z-index:8}
+#primary{position:fixed;inset:auto 0 0;background:#fff;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 22px #14353310;z-index:10}
+#secondary,#shots{flex-wrap:wrap;justify-content:flex-start}
+:is(#primary,#dates,#secondary,#shots) a{flex:1;white-space:nowrap;font:600 15px/1.5 system-ui;padding:11px 5px;text-align:center;border-radius:12px;background:#e6eee9;color:#234944;border:0}
+#primary a{background:white}
+:is(#primary,#dates,#secondary,#shots) a[aria-current]{background:#20494b;color:white}
+#dates a[aria-current]{background:#a34230}
+.intro{background:#20494b;border-radius:16px;padding:17px 14px 6px;color:white;font-size:15px}
+.intro a{color:#ffe2b5}
+#schedule section{padding:20px 0;margin:0;background:none;border:0}
+h2{font-size:23px;margin:8px 0;border:0}
+#schedule p{border-left:3px solid #ab5036;padding-left:12px}
+ol{padding:0;margin:0}
+#schedule li{display:grid;grid-template-columns:100px 1fr;gap:10px;padding:16px 0;border-bottom:1px solid #d6ded9}
+time{font-size:14px;font-weight:650;color:#913d2b}
+.jump{font-weight:600;font-size:15px}
+#detail{display:none;min-width:0}
+.reading #detail{display:block}
+.reading #schedule{display:none}
+#detail table{display:block;overflow:auto}
+#detail td{min-width:75px}
+#detail input,#detail select{font-size:16px;max-width:100%}
+#detail section{margin:0;padding:0}
+#ledger{scroll-margin-top:110px}
+@media(min-width:960px){
+body{padding:0 24px}.shell{display:grid;grid-template-columns:98px minmax(320px,4fr) minmax(410px,6fr);gap:22px;height:calc(100dvh - 62px)}
+#primary{position:static;flex-direction:column;box-shadow:none;background:none;gap:10px;padding:10px 0}
+#detail,.reading #schedule{display:block}
+.stream,#detail{overflow:auto;min-width:0;padding:0 14px 55px 0}
+#detail{border-left:1px solid #d5dcd5;padding-left:20px}
+#secondary{position:sticky;top:0;z-index:6}
+}
+
+/* 日期仅服务于时间轴，专题使用轻量页签。 */
+#dates{position:static;border-bottom:1px solid #d8ded8;margin-bottom:14px;padding:0}
+#dates a,#dates a[aria-current]{border-radius:0;background:transparent;color:#506764;border-bottom:3px solid transparent;font-size:14px}
+#dates a[aria-current]{color:#993f29;border-bottom-color:currentColor;font-weight:700}
+#secondary{padding:0 0 10px}
+#secondary a{background:transparent;font-weight:500;padding:11px 4px}
+#secondary a[aria-current]{background:#e0ece6;color:#15483f;font-weight:700}
+#food select{padding:9px 14px;border:1px solid #bfcfc8;background:white;color:#20494b;border-radius:10px;margin-bottom:12px;min-height:44px}
+.bar{min-height:46px;border-top:1px solid #deded8}
+@media(max-width:959px){
+.reading .brand{min-height:40px;font-size:13px}
+.reading .bar{border:0;min-height:52px}
+.reading #secondary{border-bottom:1px solid #deded8;margin-bottom:14px}
+}
