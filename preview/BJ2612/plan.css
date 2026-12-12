@@ -62,3 +62,10 @@ body{padding:0 24px}.shell{display:grid;grid-template-columns:98px minmax(320px,
 #applyCar:disabled{opacity:.55}
 #transport summary{padding:12px 0;cursor:pointer;font-weight:650}
 #transport details{border-bottom:1px solid #d8dfda}
+#mealTabs{display:flex;gap:4px;background:#f7f5ee;padding:8px 0;position:sticky;top:0;z-index:3}
+#mealTabs button{min-width:0;width:auto;flex:1;margin:0;padding:10px 0;min-height:44px;background:#e3ebe7;color:#20494b;font:600 14px system-ui;border:0;border-radius:10px}
+#mealTabs [aria-pressed=true]{background:#20494b;color:white}
+.meal{scroll-margin-top:80px;padding:16px;border-radius:16px;background:white;margin-bottom:12px}
+.meal h3{margin:6px 0;font-size:19px}.meal p{margin:8px 0}.meal a{display:inline-block;padding:11px 7px;font-weight:600;font-size:14px}
+.meal.picked{box-shadow:inset 3px 0 #a34230}
+@media(min-width:960px){#mealTabs{top:58px}.meal{scroll-margin-top:136px}}
