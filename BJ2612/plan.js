@@ -3,9 +3,9 @@ const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const groups=[
  ['行程',{schedule:'时间轴',review:'总览'}],
  ['探索',{day1:'长城',day2:'滑雪',day3:'故宫',photo:'摄影',food:'美食'}],
- ['出行',{transport:'交通',rail:'铁路',stay:'住宿',reserve:'票务'}],
+ ['出行',{transport:'交通',rail:'铁路',stay:'住宿'}],
  ['账本',{wallet:'总览',ledger:'记账',budget:'预算'}],
- ['准备',{check:'待办',gear:'行李',risk:'天气应变'}]]
+ ['准备',{check:'待办',reserve:'票务',gear:'行李',risk:'天气应变'}]]
 const shots={'photo-day1':'长城','photo-day2':'南山','photo-day3':'古建','photo-gear':'设备','photo-presets':'调色','photo-cold':'低温',photolab:'预设实验室'}
 const today=Number(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'}).replaceAll('-',''))
 let day=today>=20261217&&today<=20261220?today-20261217:0
