@@ -5,7 +5,7 @@ const groups=[
  ['探索',{day1:'长城',day2:'滑雪',day3:'故宫',photo:'摄影',food:'美食'}],
  ['出行',{rail:'铁路',stay:'住宿',transport:'交通',reserve:'预约'}],
  ['账本',{wallet:'总览',ledger:'记账',budget:'预算'}],
- ['准备',{gear:'装备',check:'行前清单',risk:'天气应变'}]]
+ ['准备',{check:'待办',gear:'行李',risk:'天气应变'}]]
 const shots={'photo-day1':'长城','photo-day2':'南山','photo-day3':'古建','photo-gear':'设备','photo-presets':'调色','photo-cold':'低温',photolab:'预设实验室'}
 const today=Number(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'}).replaceAll('-',''))
 let day=today>=20261217&&today<=20261220?today-20261217:0
@@ -204,7 +204,7 @@ function arrangeGuide(){
  q('#secondary').setAttribute('aria-label','专题')
 }
 function syncGuide(current,day,nested,group){
- const guide=['day1','day2','day3','photo','food','rail','stay','transport','reserve','wallet','ledger','budget'].includes(current)
+ const guide=['day1','day2','day3','photo','food','rail','stay','transport','reserve','wallet','ledger','budget','check','gear','risk'].includes(current)
  document.body.classList.toggle('guide',guide)
  q('.brand b').textContent=nested&&guide?groups[group][0]:'北京冬日'
  if(nested&&guide){
@@ -239,7 +239,7 @@ function draw(){
  const selected=part==='schedule'
  const current=selected&&wide.matches?['day1','day2','day3','rail'][day]:part
  const side=groups.find(([,map])=>Object.hasOwn(map,current))||groups[0]
- const homeKeys=['schedule',['day1','day2','day3','food'][day],folio&&day!==3?'transport':'rail','wallet','gear']
+ const homeKeys=['schedule',['day1','day2','day3','food'][day],folio&&day!==3?'transport':'rail','wallet','check']
  q('#primary').innerHTML=links(Object.fromEntries(groups.map(([label],i)=>[homeKeys[i],label])),homeKeys[group])
  all('#primary a').forEach((a,i)=>a.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i]}"/></svg>`))
  const nested=!wide.matches&&!selected
@@ -261,6 +261,8 @@ function draw(){
  document.body.classList.toggle('reading',!selected)
  spotlight()
  if(folio)syncGuide(current,day,nested,group)
+ dates.dataset.day=day
+ document.dispatchEvent(new CustomEvent('prepDay',{detail:{day,current}}))
  q('#detail').scrollTop=0
  if(current==='ledger')document.dispatchEvent(new CustomEvent('bookDay',{detail:day}))
 }
