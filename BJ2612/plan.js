@@ -94,6 +94,84 @@ function updateDrive(){
  if(status)status.textContent=q(day===1?'#evening':'#morning').textContent
 }
 q('#switcher select').addEventListener('change',()=>queueMicrotask(updateDrive))
+const folio=new URLSearchParams(location.search).get('view')!=='classic'
+const names=['初见长城','雪野自由','紫禁冬日','胡同慢游']
+const stops=[
+ ['抵京 · 取车','前往慕田峪','登上长城','午餐与徒步','回到缆车上站','日落候选','下山取行李','晚餐与入住'],
+ ['早餐与退房','前往南山','入场准备','单板热身','后刃与制动','基础练习','午餐与休息','下午练习','雪场合影','退还装备','返回市区','王府井入住','铜锅晚餐','可选 · MO Bar'],
+ ['出发前安排','故宫中轴线','内廷与珍宝馆','景山远眺','牛街晚餐'],
+ ['收拾行李','什刹海散步','退房取箱','前往北京南站','进站候车','G17 回上海']]
+const dates=q('#dates')
+if(folio){
+ document.body.classList.add('folio')
+ q('.brand b').textContent='北京冬日'
+ document.title=(document.title.includes('测试')?'测试 · ':'')+'北京冬日 · 12月17日至20日'
+ dates.setAttribute('aria-label','切换行程日期')
+ all('#dates a').forEach((a,i)=>{
+  a.innerHTML='<b>'+(17+i)+'</b>'+' 周'+'四五六日'[i]
+  a.setAttribute('aria-label','12月'+(17+i)+'日 '+labels[i].split(' ')[1]+' 周'+'四五六日'[i])
+ })
+ const intro=q('.intro')
+ intro.querySelector('summary').innerHTML='出行速查<span>车票 · 租车 · 预约 · 总览</span>'
+ all('#schedule section').forEach((section,i)=>{
+  const hero=section.querySelector('.scene')
+  const route=hero.querySelector('h2').textContent
+  hero.innerHTML='<small>BEIJING　/　DAY 0'+(i+1)+'</small><h2>'+names[i]+'</h2><span>'+route+'</span>'
+  hero.style.setProperty('--art','url(winter'+i+'.svg)')
+  section.querySelectorAll('li').forEach((li,j)=>{
+   const h=document.createElement('h3')
+   h.textContent=stops[i][j]
+   li.querySelector('div').prepend(h)
+   const t=li.querySelector('time')
+   const start=t.textContent.match(/^\d\d:\d\d/)
+   if(start&&!t.children.length){
+    const end=t.textContent.slice(5).replace(/^[– ]/,'')
+    t.innerHTML=start[0]+(end?'<small>'+end+'</small>':'')
+   }
+  })
+ })
+ const bar=document.createElement('div')
+ bar.id='dayAction'
+ bar.innerHTML='<button type="button"></button>'
+ bar.append(intro)
+ q('#d0 .scene').after(bar)
+ bar.querySelector('button').onclick=()=>{
+  const item=q('#schedule section:not([hidden]) li.focusStop')
+  if(item)item.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
+}
+function spotlight(){
+ if(!folio)return
+ const section=q('#d'+day),bar=q('#dayAction')
+ if(bar.parentNode!==section){q('.intro').open=false;section.querySelector('.scene').after(bar)}
+ const list=[...section.querySelectorAll('li')]
+ const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format()
+ const when=q('#when')
+ if(when&&when.textContent.includes('–')&&!when.children.length){
+  const [from,to]=when.textContent.split('–')
+  when.innerHTML=from+'<small>'+to+'</small>'
+ }
+ const onDay=now.startsWith('2026-12-'+(17+day))
+ let index=0,label='首站'
+ if(onDay){
+  const clock=now.slice(-5)
+  index=list.findIndex(li=>{
+   const start=li.querySelector('time').textContent.slice(0,5)
+   return /^\d\d:\d\d$/.test(start)&&start>=clock
+  })
+  label='下个时间点'
+  if(index<0){index=list.length-1;label='末站'}
+ }
+ list.forEach((li,j)=>li.classList.toggle('focusStop',j===index))
+ const time=list[index].querySelector('time').textContent.slice(0,5)
+ bar.querySelector('button').textContent=label+'  '+time+'  ↓'
+}
+if(folio){
+ setInterval(spotlight,30000)
+ document.addEventListener('visibilitychange',spotlight)
+ document.addEventListener('change',()=>queueMicrotask(spotlight))
+}
+
 function draw(){
  const m=location.hash.match(/^#d([0-3])(?:-([\w-]+))?$/)
  if(m)day=+m[1]
@@ -126,6 +204,7 @@ function draw(){
  all('#dates a').forEach((x,i)=>i===day?x.setAttribute('aria-current','date'):x.removeAttribute('aria-current'))
  all('#detail>section').forEach(x=>x.hidden=x.id!==(current==='ledger'?'budget':current))
  document.body.classList.toggle('reading',!selected)
+ spotlight()
  q('#detail').scrollTop=0
  if(current==='ledger')q('#ledger').scrollIntoView({block:'start'})
 }
@@ -152,5 +231,5 @@ document.addEventListener('click',e=>{
 addEventListener('popstate',draw)
 wide.addEventListener('change',draw)
 draw()
-queueMicrotask(updateDrive)
+queueMicrotask(()=>{updateDrive();spotlight()})
 })()
