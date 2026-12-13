@@ -116,8 +116,8 @@ if(folio){
  all('#schedule section').forEach((section,i)=>{
   const hero=section.querySelector('.scene')
   const route=hero.querySelector('h2').textContent
-  hero.innerHTML='<small>BEIJING　/　DAY 0'+(i+1)+'</small><h2>'+names[i]+'</h2><span>'+route+'</span>'
-  hero.style.setProperty('--art','url(winter'+i+'.svg)')
+  hero.innerHTML='<small>DAY 0'+(i+1)+'</small><h2>'+names[i]+'</h2><span>'+route+'</span>'
+  hero.style.setProperty('--art',i===0?'url(ridge.svg)':'url(winter'+i+'.svg)')
   section.querySelectorAll('li').forEach((li,j)=>{
    const h=document.createElement('h3')
    h.textContent=stops[i][j]
@@ -172,6 +172,59 @@ if(folio){
  document.addEventListener('change',()=>queueMicrotask(spotlight))
 }
 
+function arrangeGuide(){
+ const rail=q('#rail')
+ const backup=document.createElement('details')
+ backup.innerHTML='<summary>参考票价与备选车次</summary>'
+ backup.append(rail.querySelector('.panel'),rail.querySelector('table'),rail.querySelector(':scope > p'))
+ rail.append(backup)
+ rail.querySelector('h2').textContent='往返车票'
+ for(const [id,date,from,to,tip] of [
+  ['D8','12.16 → 17','19:08 上海站','07:17 北京站','次日到达 · 建议 18:15 到上海站'],
+  ['G17','12.20','13:00 北京南站','17:35 上海站','建议 12:00 到北京南站']]){
+  backup.insertAdjacentHTML('beforebegin','<article class="ticket" id="ticket'+id+'"><small>'+date+'　·　已购</small><h3>'+id+'</h3><div>'+from+'<span>→</span>'+to+'</div><p>'+tip+'</p></article>')
+ }
+ backup.insertAdjacentHTML('beforebegin','<a class="jump" href="https://www.12306.cn/">12306 核对席位与订单 ↗</a>')
+ q('#stay h2').textContent='三晚住宿'
+ all('#stay article').forEach(card=>{
+  const [date,name]=card.firstChild.textContent.split('　')
+  card.firstChild.remove()
+  card.querySelector('br').remove()
+  card.insertAdjacentHTML('afterbegin','<small>'+date+'　·　已订</small><h3>'+name+'</h3>')
+ })
+ q('#stay').insertAdjacentHTML('beforeend','<p>两家酒店房型及含税总价待核。</p>')
+ q('#reserve p').textContent='12.13　查故宫 19 日上午场余票。两家酒店已订，南山雪票未购。'
+ q('#day2 h2').textContent='南山单板'
+ q('#day2 .warn').insertAdjacentHTML('beforebegin','<p class="statusNote">雪票未购　<a href="#reserve">查看预约 ›</a></p>')
+ all('#day1 h3,#day3 h3').forEach(el=>{
+  if(el.firstChild.nodeType===3)el.firstChild.data=el.firstChild.data.replace(/^\d\d /,'')
+ })
+ q('#primary').setAttribute('aria-label','主要功能')
+ q('#secondary').setAttribute('aria-label','专题')
+}
+function syncGuide(current,day,nested,group){
+ const guide=['day1','day2','day3','photo','food','rail','stay','transport','reserve'].includes(current)
+ document.body.classList.toggle('guide',guide)
+ q('.brand b').textContent=nested&&guide?groups[group][0]:'北京冬日'
+ if(nested&&guide){
+  back.textContent='‹ '+labels[day].split(' ')[0]+' 行程'
+  q('.brand span').textContent='北京冬日'
+ }
+ const rail=q('#rail')
+ const train=q(day===3?'#ticketG17':'#ticketD8')
+ if(rail.querySelector('article')!==train)rail.querySelector('h2').after(train)
+ const hotels=all('#stay article')
+ if((day===0)!==hotels[0].textContent.includes('怀柔'))hotels[0].before(hotels[1])
+ if(current==='photo'){
+  const menu=q('#shots')
+  window.requestAnimationFrame?.( ()=>{
+   const active=menu.querySelector('[aria-current]')
+   if(active)menu.scrollLeft=active.offsetLeft-(menu.clientWidth-active.offsetWidth)/2
+  })
+ }
+}
+if(folio)arrangeGuide()
+
 function draw(){
  const m=location.hash.match(/^#d([0-3])(?:-([\w-]+))?$/)
  if(m)day=+m[1]
@@ -185,7 +238,8 @@ function draw(){
  const selected=part==='schedule'
  const current=selected&&wide.matches?['day1','day2','day3','rail'][day]:part
  const side=groups.find(([,map])=>Object.hasOwn(map,current))||groups[0]
- q('#primary').innerHTML=links(Object.fromEntries(groups.map(([label,map],i)=>[i===1?['day1','day2','day3','food'][day]:Object.keys(map)[0],label])),group===1?['day1','day2','day3','food'][day]:Object.keys(groups[group][1])[0])
+ const homeKeys=['schedule',['day1','day2','day3','food'][day],folio&&day!==3?'transport':'rail','budget','gear']
+ q('#primary').innerHTML=links(Object.fromEntries(groups.map(([label],i)=>[homeKeys[i],label])),homeKeys[group])
  all('#primary a').forEach((a,i)=>a.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i]}"/></svg>`))
  const nested=!wide.matches&&!selected
  back.href=nested?'#schedule':city
@@ -205,6 +259,7 @@ function draw(){
  all('#detail>section').forEach(x=>x.hidden=x.id!==(current==='ledger'?'budget':current))
  document.body.classList.toggle('reading',!selected)
  spotlight()
+ if(folio)syncGuide(current,day,nested,group)
  q('#detail').scrollTop=0
  if(current==='ledger')q('#ledger').scrollIntoView({block:'start'})
 }
@@ -217,6 +272,11 @@ document.addEventListener('click',e=>{
  const change=/^d[0-3]$/.test(target)
  const reading=document.body.classList.contains('reading')
  if(!reading)saved=scrollY
+ if(folio&&a.closest('#primary')&&a.hasAttribute('aria-current')&&reading){
+  if(wide.matches)q('#detail').scrollTop=0
+  else window.scrollTo({top:0,behavior:'instant'})
+  return
+ }
  if(change){
  day=+target[1]
  target='schedule'
