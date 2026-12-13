@@ -243,6 +243,20 @@ function syncGuide(current,day,nested,group){
   back.textContent='‹ '+labels[day].split(' ')[0]+' 行程'
   q('.brand span').textContent='北京冬日'
  }
+ const brand=q('.brand'),tabs=q('#secondary')
+ const compact=nested&&guide
+ brand.classList.toggle('compact',compact)
+ if(compact){
+  back.textContent='‹ 行程'
+  back.setAttribute('aria-label','返回 '+labels[day]+' 行程')
+  back.dataset.date=labels[day].split(' ')[0]
+  tabs.setAttribute('aria-label',groups[group][0])
+  if(tabs.parentElement!==brand)brand.append(tabs)
+ }else{
+  back.removeAttribute('aria-label')
+  tabs.setAttribute('aria-label','专题')
+  if(tabs.parentElement===brand)q('.bar').after(tabs)
+ }
  const rail=q('#rail')
  const train=q(day===3||location.hash.endsWith('rail-return')?'#ticketG17':'#ticketD8')
  if(rail.querySelector('article')!==train)rail.querySelector('h2').after(train)

@@ -310,3 +310,26 @@ body.folio.guide #detail #ticketTabs a[aria-current],#ticketTabs a[aria-current]
 #deposits input{min-width:0;width:100%;padding:8px;min-height:44px;border-radius:10px;border:1px solid #ccd8d1}
 #deposits .badHold input{border-color:#a34230}
 #deposits .badHold~#holdInfo{color:#a34230}
+
+/* One pinned row for the return action and topic tabs. */
+@media(max-width:959px){
+ .folio.guide .brand.compact{
+  position:sticky;top:0;z-index:9;grid-template-columns:58px minmax(0,1fr);
+  gap:6px;min-height:calc(60px + env(safe-area-inset-top));
+  padding:env(safe-area-inset-top) 14px 0;background:var(--sheet);
+  box-shadow:0 1px 0 #183e3914
+ }
+ .brand.compact>b,.brand.compact>span{display:none}
+ .folio.guide .brand.compact>a{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:44px;padding:0 5px 0 0;border-right:1px solid var(--rule);
+  font:600 14px/20px system-ui;color:var(--pine)
+ }
+ .brand.compact>a::after{content:attr(data-date);font:500 11px/15px system-ui;color:var(--quiet)}
+ .folio.guide .brand.compact #secondary{
+  position:static;padding:0;margin:0;gap:2px;min-width:0;border:0;
+  overflow-x:auto;scrollbar-width:none
+ }
+ .folio.guide .brand.compact #secondary a{font-size:14px;min-width:44px}
+ .folio.guide .brand.compact>a:active{opacity:.6}
+}
