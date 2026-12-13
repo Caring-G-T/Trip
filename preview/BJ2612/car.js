@@ -40,7 +40,7 @@
  document.addEventListener('change',e=>{if(e.target===plan||e.target.closest('#carCalc'))calculate()})
  q('#applyCar').onclick=()=>{
   const {valid,cost,other}=calculate()
-  if(!valid)return
+  if(!valid||!confirm('替换前两日交通预算？实际支出不变。'))return
   ;[cost,other].forEach((v,i)=>{
    const el=q('[data-save=b-t'+(i+1)+']')
    el.value=v.toFixed(2)
