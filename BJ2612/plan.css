@@ -222,3 +222,13 @@ body.folio:not(.reading),body.folio.guide{background:var(--sheet);color:var(--pi
  @keyframes quietIn{from{opacity:.55;translate:0 3px}to{opacity:1;translate:0 0}}
 }
 @media(prefers-reduced-motion:reduce){.folio #dates a{transition:none}}
+
+#balance,#legacyRates{border-radius:14px;background:#eef4ef;padding:14px;margin:12px 0;font:14px/1.75 system-ui;color:#183e39;font-variant-numeric:tabular-nums}
+#balance strong{font-size:16px}
+#detail #balance table{display:table;width:100%;margin:8px 0}
+#detail #balance :is(th,td){min-width:0;padding:7px 2px;text-align:right;background:none;overflow-wrap:anywhere}
+#detail #balance :is(th,td):first-child{text-align:left}
+#legacyRates,#ledger .unverified{background:#fbebd8;color:#803c22}
+#keepRates,#reset{display:block;min-height:44px;padding:10px 12px;border-radius:12px;background:#183e39;color:white;margin-top:10px}
+#reset{background:#f5eee3;color:#823f28}
+#ledger input.money:invalid{outline:2px solid #a34230}
