@@ -11,7 +11,7 @@ const groups=[
 const labels={2:'12.13 查故宫 19 日上午票并预约两张',26:'12.17 前预约南山日场票',15:'确认南山营业时间与雪道开放',24:'核对雪票包含的装备、头盔、护具、保险及押金',23:'给摄影设备充电，检查存储空间',29:'18 日晚复核次日体力及备选票务'}
 const ids=groups.flatMap(g=>g[1])
 const source=['自带','现场租赁','待购买','待确认','不带']
-const owner=['两人各带','我','同行人','共用']
+const owner=['两人各带','Pog','Starry','共用']
 const gearGroups=all('#gear>div[hidden] details').map(d=>[d.querySelector('summary').textContent,[...d.querySelectorAll('select')].map(el=>el.dataset.save.slice(5))])
 gearGroups.unshift(['证件与订单',['身份证','驾驶证','故宫订单截图']])
 gearGroups.at(-1)[1]=gearGroups.at(-1)[1].filter(n=>!gearGroups[0][1].includes(n))
@@ -28,6 +28,7 @@ function restore(){
  for(const n of gearNames){
   const old=q('[data-save="gear-'+n+'"]')?.value
   const previous=pack[n]
+  if(previous)previous.who=travelerName(previous.who)
   if(!previous||!owner.includes(previous.who)||!source.includes(previous.how)){
    pack[n]={who:defaults.has(n)?'共用':'两人各带',how:source.includes(old)?old:'自带',done:old==='已准备/已落实'?3:0}
   }
@@ -38,11 +39,11 @@ function persist(){
  try{localStorage.setItem('preview-bj2026v34',JSON.stringify(state))}
  catch{if(!q('#prepError'))q('.brand').insertAdjacentHTML('afterend','<p id="prepError">无法保存进度，请在账本总览导出备份。</p>')}
 }
-const needed=x=>x.how==='不带'?0:x.who==='两人各带'?3:x.who==='同行人'?2:1
+const needed=x=>x.how==='不带'?0:x.who==='两人各带'?3:x.who==='Starry'?2:1
 const done=x=>(x.done&needed(x))===needed(x)
 function line(n){
  const x=pack[n],mask=needed(x)
- const pieces=mask===3?[[1,'我'],[2,'同行人']]:mask?[[mask,x.who]]:[]
+ const pieces=mask===3?[[1,'Pog'],[2,'Starry']]:mask?[[mask,x.who]]:[]
  return '<div class="packLine"><button type="button" data-config="'+n+'">'+n+'<small>'+x.how+' · '+x.who+' ›</small></button><div>'+pieces.filter(([,name])=>!filter||owner[filter]===name).map(([bit,name])=>'<button aria-label="'+n+' · '+name+'" data-name="'+n+'" data-bit="'+bit+'" aria-pressed="'+!!(x.done&bit)+'">'+(x.done&bit?'✓ ':'')+name+'</button>').join('')+'</div></div>'
 }
 function packing(){
@@ -54,7 +55,7 @@ function packing(){
   const rows=items.filter(visible)
   return rows.length?'<article><h3>'+name+'</h3>'+rows.map(line).join('')+'</article>':''
  }).join('')
- q('#packs').innerHTML='<div class="prepStats">'+packStats()+'</div><div class="prepTabs">'+['全部','我','同行人','共用'].map((s,i)=>'<button data-filter="'+i+'" aria-pressed="'+(filter===i)+'">'+s+'</button>').join('')+'</div><label class="prepItem"><input type="checkbox" id="openOnly" '+(onlyOpen?'checked':'')+'>只看未落实</label><small>点物品名分工或改来源。勾选表示已带好或已落实租赁。分工仅保存在本机。</small>'+(list||'<p>当前筛选没有待显示的物品。</p>')
+ q('#packs').innerHTML='<div class="prepStats">'+packStats()+'</div><div class="prepTabs">'+['全部','Pog','Starry','共用'].map((s,i)=>'<button data-filter="'+i+'" aria-pressed="'+(filter===i)+'">'+s+'</button>').join('')+'</div><label class="prepItem"><input type="checkbox" id="openOnly" '+(onlyOpen?'checked':'')+'>只看未落实</label><small>点物品名分工或改来源。勾选表示已带好或已落实租赁。分工仅保存在本机。</small>'+(list||'<p>当前筛选没有待显示的物品。</p>')
 }
 function packStats(){
  const active=gearNames.filter(n=>needed(pack[n]))

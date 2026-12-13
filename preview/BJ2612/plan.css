@@ -333,3 +333,12 @@ body.folio.guide #detail #ticketTabs a[aria-current],#ticketTabs a[aria-current]
  .folio.guide .brand.compact #secondary a{font-size:14px;min-width:44px}
  .folio.guide .brand.compact>a:active{opacity:.6}
 }
+
+/* Preserve both individual controls on narrow phone screens. */
+.packLine>div{flex-shrink:0}
+.packLine button[data-bit]{padding-inline:7px}
+.packLine button[data-config]{min-width:90px}
+@media(max-width:360px){
+ .packLine button[data-bit]{padding-inline:5px}
+ #detail #packs article{padding-inline:12px}
+}
