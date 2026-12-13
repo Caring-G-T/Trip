@@ -165,3 +165,60 @@ time{font-variant-numeric:tabular-nums;letter-spacing:.5px}
  .folio #schedule section:not([hidden]){animation:revealDay .24s ease-out}
  @keyframes revealDay{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
 }
+
+/* Shared trip surfaces */
+body.folio{--sheet:#f8f9f6;--pine:#183e39;--quiet:#536963;--rule:#dfe6df;--clay:#984329}
+body.folio:not(.reading),body.folio.guide{background:var(--sheet);color:var(--pine)}
+.folio #dates,.folio.guide #secondary{
+ display:flex;flex-wrap:nowrap;gap:4px;padding:6px 0 10px;background:var(--sheet);border:0;margin:0
+}
+.folio #dates a,.folio.guide #secondary a{
+ border:0;border-radius:14px;font:550 14px/26px system-ui;color:var(--quiet);padding:9px 1px;background:transparent
+}
+.folio #dates a[aria-current],.folio.guide #secondary a[aria-current]{background:var(--pine);color:white}
+.folio #dates b{font-size:16px}
+.folio .scene{aspect-ratio:auto;min-height:clamp(126px,36vw,168px);border-radius:18px;padding:18px;box-shadow:none;background:linear-gradient(90deg,#153734ed,#1537349c 34%,transparent 70%),var(--art) center/cover no-repeat,#325253}
+.folio .scene h2{font-size:28px;margin:6px 0 4px}
+.folio .scene small{font-size:11px;letter-spacing:2px}
+.folio #schedule section>p,.folio.guide #detail .warn,.folio.guide #detail .hint,.folio.guide .driveStatus{
+ padding:12px 14px;margin:0 0 16px;border:0;background:#f5eee3;color:#674a33;font-size:14px;line-height:1.65;border-radius:14px
+}
+.folio.guide #detail{font-size:15px;line-height:1.72;color:#384e4a}
+.folio.guide #detail h2{font:650 24px/1.35 system-ui;letter-spacing:.02em;padding:0;margin:12px 0 18px;color:var(--pine)}
+.folio.guide #detail :is(article,.panel,.meal,#switcher,#transport>details){
+ background:white;border:1px solid #e6ebe4;border-radius:17px;margin:12px 0;padding:16px;overflow-wrap:anywhere
+}
+.folio.guide #detail h3{font:650 17px/1.5 system-ui;color:var(--pine);margin:0 0 8px}
+.folio.guide #detail :is(article,.meal,.panel) p{margin:9px 0}
+.folio.guide #detail :is(article,.meal,.panel)>:last-child{margin-bottom:0}
+.folio.guide #detail small,.folio.guide .statusNote{color:var(--clay);font-size:13px;font-weight:600}
+.folio.guide #detail a:not(#shots a,#driveFocus>div a){color:#126354;font-weight:600}
+.folio.guide #detail :is(#rail,#stay) article h3{margin:5px 0}
+.folio.guide .ticket div{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:clamp(14px,4vw,17px);font-variant-numeric:tabular-nums;font-weight:600}
+.folio.guide .ticket p,.folio.guide .returnInfo{font-size:14px;color:var(--quiet)}
+.folio.guide #reserve p{padding:16px 0;margin:0;border-bottom:1px solid var(--rule)}
+.folio.guide #reserve>a,.folio.guide #switcher a{display:inline-block;padding:12px 0}
+.folio.guide #shots{position:relative;display:flex;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;scrollbar-width:none}
+.folio.guide #shots a{flex:none;padding:11px 14px}
+.folio.guide :is(#shots,#mealTabs){background:var(--sheet)}
+.folio.guide :is(#shots a,#mealTabs button,#driveFocus>div a){color:var(--pine);background:#e8eee9;border-radius:12px;font:550 14px/22px system-ui;min-height:44px}
+.folio.guide :is(#shots a[aria-current],#mealTabs button[aria-pressed=true],#driveFocus>div a[aria-current]){color:white;background:var(--pine)}
+.folio.guide #detail table{font-size:14px;line-height:1.6}
+.folio.guide #detail summary{color:var(--pine);padding:10px 0;min-height:44px}
+.folio.guide #detail #transport>details{padding-block:5px}
+.folio.guide #detail .meal.picked{box-shadow:inset 3px 0 var(--clay)}
+@media(max-width:959px){
+ .folio.guide .brand,.folio:not(.reading) .brand{position:static;background:transparent;border:0;padding-bottom:0}
+ .folio.guide #secondary,.folio:not(.reading) #dates{position:sticky;top:env(safe-area-inset-top);z-index:7;margin:0;padding-top:6px}
+ .folio.guide #mealTabs{top:calc(60px + env(safe-area-inset-top))}
+ .folio.guide .meal{scroll-margin-top:calc(132px + env(safe-area-inset-top))}
+ .folio.guide .brand span{font-size:12px}
+ .folio.guide .brand a{font-size:13px}
+ .folio.guide #detail #switcher select{min-width:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .folio.guide #detail>section:not([hidden]){animation:quietIn .19s ease-out}
+ .folio.guide #secondary a{transition:background .16s,color .16s}
+ @keyframes quietIn{from{opacity:.55;translate:0 3px}to{opacity:1;translate:0 0}}
+}
+@media(prefers-reduced-motion:reduce){.folio #dates a{transition:none}}
