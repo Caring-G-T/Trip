@@ -3,7 +3,7 @@ const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const groups=[
  ['行程',{schedule:'时间轴',review:'总览'}],
  ['探索',{day1:'长城',day2:'滑雪',day3:'故宫',photo:'摄影',food:'美食'}],
- ['出行',{rail:'铁路',stay:'住宿',transport:'交通',reserve:'预约'}],
+ ['出行',{transport:'交通',rail:'铁路',stay:'住宿',reserve:'票务'}],
  ['账本',{wallet:'总览',ledger:'记账',budget:'预算'}],
  ['准备',{check:'待办',gear:'行李',risk:'天气应变'}]]
 const shots={'photo-day1':'长城','photo-day2':'南山','photo-day3':'古建','photo-gear':'设备','photo-presets':'调色','photo-cold':'低温',photolab:'预设实验室'}
@@ -55,13 +55,46 @@ const driveDays=[
  {ski:'南山滑雪场停车',city:'返京与过夜停车'},
  {return:'北京站还车'},
  {south:'打车去北京南站'}]
+const transportIndex=`
+<article><h3>租车自驾</h3><p>一嗨 CT5 · 北京站同店取还</p>
+<a href="#transport-pick">17 日　北京站取车 ›</a>
+<a href="#transport-wall">17 日　慕田峪停车 ›</a>
+<a href="#transport-stay">17 日　下山回怀柔 ›</a>
+<a href="#transport-ski">18 日　南山停车 ›</a>
+<a href="#transport-city">18 日　返京与过夜停车 ›</a>
+<a href="#transport-return">19 日　北京站还车 · 方案与交车 ›</a>
+<a href="#transport-cost">比较两种还车费用 ›</a></article>
+<article><h3>打车与市内接驳</h3>
+<a href="#transport-taxi">提前还车、故宫与市区接驳 ›</a>
+<a href="#transport-south">20 日　酒店 → 北京南站 ›</a></article>
+<article><h3>公共交通与步行</h3><a href="#transport-transit">地铁、公交备选与步行衔接 ›</a><a href="#day1">慕田峪景区摆渡与缆车 ›</a></article>
+<a class="jump" href="#rail">查看往返铁路 D8 / G17 ›</a>`
+let driveDay
 function drive(key){
- const options=driveDays[day]
  const suffix=key.slice('transport-'.length)
- const leg=Object.hasOwn(options,suffix)?suffix:Object.keys(options)[0]
- title.textContent=labels[day].split(' ')[0]+' · '+options[leg]
- focus.replaceChildren()
+ driveDay=driveDays.findIndex(options=>Object.hasOwn(options,suffix))
+ const options=driveDays[driveDay]||{}
+ const leg=suffix
  full.open=false
+ const rental=driveDay>=0&&driveDay<3||leg==='cost'
+ full.hidden=!rental
+ q('#switcher').hidden=!rental
+ q('#carQuote').open=leg==='cost'
+ q('#switcher').querySelector('summary').textContent=leg==='cost'?'两种方案费用':'比较两种方案费用'
+ title.textContent='交通总览'
+ focus.innerHTML='<a class="jump" href="#transport">‹ 全部交通</a>'
+ if(driveDay<0){
+  if(leg==='cost')title.textContent='自驾费用试算'
+  else if(leg==='taxi'){
+   title.textContent='打车与接驳'
+   focus.insertAdjacentHTML('beforeend','<article><h3>18 日 · 提前还车时</h3>仅在北京站实际办完还车后，带行李打车到王府井漫心府。<br><a href="#transport-city">确认返京方案 ›</a></article><article><h3>19 日 · 午门与晚餐</h3>按订单早还时，从北京站出发。前晚已还车时，从酒店出发。下车后预留步行和安检时间。颐和园备选路线与牛街晚餐按当日安排衔接。<br><a href="#day3">故宫路线 ›</a>　<a href="#stay">酒店地址 ›</a></article>')
+  }else if(leg==='transit'){
+   title.textContent='公共交通与步行'
+   focus.insertAdjacentHTML('beforeend','<article><h3>19 日 · 市区备选</h3>故宫、景山和牛街之间可对比步行、地铁及公交。具体线路未定，按实际出发地和开放入口查导航。<br><a href="#day3">查看当天路线 ›</a></article><article><h3>20 日 · 胡同散步</h3>鼓楼 → 烟袋斜街 → 银锭桥 → 什刹海，或改去恭王府。回酒店取箱后，原计划打车去北京南站。<br><a href="#transport-south">返程接驳 ›</a></article>')
+  }else focus.innerHTML=transportIndex
+  return
+ }
+ title.textContent=labels[driveDay].split(' ')[0]+' · '+options[leg]
  const menu=document.createElement('div')
  if(Object.keys(options).length>1){
   menu.innerHTML=links(Object.fromEntries(Object.entries(options).map(([k,v])=>['transport-'+k,v])),'transport-'+leg)
@@ -69,15 +102,14 @@ function drive(key){
  }
  const add=node=>focus.append(node.cloneNode(true))
  const note=text=>{const p=document.createElement('p');p.textContent=text;focus.append(p)}
- q('#switcher').hidden=day===3&&key!=='transport-cost'
- q('#carQuote').open=key==='transport-cost'
+
  if(leg==='pick'){
   add(limits.querySelector('p'))
   pickup.querySelectorAll('p').forEach(add)
  }else if(leg==='south'){
   note('11:00 前回酒店取行李，打车去北京南站。目标 12:00 到站，遇拥堵提前出发。')
   note('12:00–12:40 安检、午餐、候车。13:00 乘 G17 返回上海站。')
-  focus.insertAdjacentHTML('beforeend','<a class="jump" href="#rail">查看返程车次 ›</a>')
+  focus.insertAdjacentHTML('beforeend','<a class="jump" href="#rail-return">查看返程车次 ›</a>')
  }else if(leg==='return'){
   focus.insertAdjacentHTML('beforeend','<p class="driveStatus"></p>')
   add(returns.querySelector('p:last-of-type'))
@@ -92,7 +124,7 @@ function drive(key){
 }
 function updateDrive(){
  const status=focus.querySelector('.driveStatus')
- if(status)status.textContent=q(day===1?'#evening':'#morning').textContent
+ if(status)status.textContent=q(driveDay===1?'#evening':'#morning').textContent
 }
 q('#switcher select').addEventListener('change',()=>queueMicrotask(updateDrive))
 const folio=new URLSearchParams(location.search).get('view')!=='classic'
@@ -194,7 +226,7 @@ function arrangeGuide(){
   card.insertAdjacentHTML('afterbegin','<small>'+date+'　·　已订</small><h3>'+name+'</h3>')
  })
  q('#stay').insertAdjacentHTML('beforeend','<p>两家酒店房型及含税总价待核。</p>')
- q('#reserve p').textContent='12.13　查故宫 19 日上午场余票。两家酒店已订，南山雪票未购。'
+
  q('#day2 h2').textContent='南山单板'
  q('#day2 .warn').insertAdjacentHTML('beforebegin','<p class="statusNote">雪票未购　<a href="#reserve">查看预约 ›</a></p>')
  all('#day1 h3,#day3 h3').forEach(el=>{
@@ -212,7 +244,7 @@ function syncGuide(current,day,nested,group){
   q('.brand span').textContent='北京冬日'
  }
  const rail=q('#rail')
- const train=q(day===3?'#ticketG17':'#ticketD8')
+ const train=q(day===3||location.hash.endsWith('rail-return')?'#ticketG17':'#ticketD8')
  if(rail.querySelector('article')!==train)rail.querySelector('h2').after(train)
  const hotels=all('#stay article')
  if((day===0)!==hotels[0].textContent.includes('怀柔'))hotels[0].before(hotels[1])
@@ -232,6 +264,8 @@ function draw(){
  let key=m?m[2]||'schedule':location.hash.slice(1)||'schedule'
  const shot=Object.hasOwn(shots,key)
  let part=shot?'photo':key
+ if(part==='rail-return')part='rail'
+ if(part.startsWith('reserve-'))part='reserve'
  if(part.startsWith('transport-'))part='transport'
  if(part==='transport')drive(key)
  let group=groups.findIndex(([,map])=>Object.hasOwn(map,part))
@@ -239,7 +273,7 @@ function draw(){
  const selected=part==='schedule'
  const current=selected&&wide.matches?['day1','day2','day3','rail'][day]:part
  const side=groups.find(([,map])=>Object.hasOwn(map,current))||groups[0]
- const homeKeys=['schedule',['day1','day2','day3','food'][day],folio&&day!==3?'transport':'rail','wallet','check']
+ const homeKeys=['schedule',['day1','day2','day3','food'][day],'transport','wallet','check']
  q('#primary').innerHTML=links(Object.fromEntries(groups.map(([label],i)=>[homeKeys[i],label])),homeKeys[group])
  all('#primary a').forEach((a,i)=>a.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i]}"/></svg>`))
  const nested=!wide.matches&&!selected
@@ -262,7 +296,7 @@ function draw(){
  spotlight()
  if(folio)syncGuide(current,day,nested,group)
  dates.dataset.day=day
- document.dispatchEvent(new CustomEvent('prepDay',{detail:{day,current}}))
+ document.dispatchEvent(new CustomEvent('prepDay',{detail:{day,current,key}}))
  q('#detail').scrollTop=0
  if(current==='ledger')document.dispatchEvent(new CustomEvent('bookDay',{detail:day}))
 }
@@ -275,7 +309,7 @@ document.addEventListener('click',e=>{
  const change=/^d[0-3]$/.test(target)
  const reading=document.body.classList.contains('reading')
  if(!reading)saved=scrollY
- if(target!=='wallet'&&folio&&a.closest('#primary')&&a.hasAttribute('aria-current')&&reading){
+ if(!['wallet','transport'].includes(target)&&folio&&a.closest('#primary')&&a.hasAttribute('aria-current')&&reading){
   if(wide.matches)q('#detail').scrollTop=0
   else window.scrollTo({top:0,behavior:'instant'})
   return

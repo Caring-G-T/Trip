@@ -109,7 +109,7 @@ q('#weatherPlan').onclick=e=>{
  }else return
  conditions()
 }
-const taskRow=id=>'<label class="prepItem"><input type="checkbox" data-task="'+id+'" '+(state[id]?'checked':'')+'><span>'+(labels[id]||tasks[id])+'</span></label>'
+const taskRow=id=>pendingTickets.includes(id)?'<a class="prepItem" href="#reserve-'+id+'"><span>'+(labels[id]||tasks[id])+'</span><small>'+(state[id]?'已落实':'去票务')+' ›</small></a>':'<label class="prepItem"><input type="checkbox" data-task="'+id+'" '+(state[id]?'checked':'')+'><span>'+(labels[id]||tasks[id])+'</span></label>'
 const ticketRow=id=>'<label class="prepItem"><input type="checkbox" data-task="'+id+'" '+(state[id]?'checked':'')+'><span>'+ticketNames[id]+'</span><small>'+(state[id]?'已落实':'待确认')+'</small></label>'
 const pinned='D8、G17 已购 · 两家酒店已订 · 一嗨 CT5 已租'
 function board(){
@@ -120,7 +120,10 @@ function board(){
  const open=keys.filter(i=>visible.includes(i)&&!state[i])
  return open.length?'<article><h3>'+name+'</h3>'+open.map(taskRow).join('')+'</article>':''
  }).join('')+'<details id="completed" '+(wasOpen?'open':'')+'><summary>已完成 '+complete.length+' 项 · 已确认订单</summary><p>'+pinned+'</p>'+complete.map(taskRow).join('')+'</details>'
- q('#reserve').innerHTML='<h2>预约与核对</h2><article><h3>门票进度</h3><small>仅记录已办事项，勾选不会下单。</small>'+pendingTickets.map(ticketRow).join('')+'</article><article><h3>已确认</h3><p>'+pinned+'</p><a class="jump" href="#check">其余待办 ›</a></article>'
+ const scenes=[[14,'12.17 · 慕田峪','day1','核对门票、缆车及末班时间'],[26,'12.18 · 南山','day2','微信搜索北京南山滑雪场官方票务，核对装备和押金'],[2,'12.19 · 故宫与场馆','day3','核对上午场、入场凭证与附加票']]
+ const wanted=Number(location.hash.split('reserve-')[1])
+ if(pendingTickets.includes(wanted))scenes.sort((a,b)=>Number(b[0]===(wanted===27?2:wanted))-Number(a[0]===(wanted===27?2:wanted)))
+ q('#ticketBoard').innerHTML='<small>已落实 '+pendingTickets.filter(i=>state[i]).length+' / 4 项 · 手动记录，不会自动购票</small>'+scenes.map(([id,name,guide,note])=>'<article><h3>'+name+'</h3>'+ticketRow(id)+(id===2?ticketRow(27):'')+'<p>'+note+'</p><a class="jump" href="#'+guide+'">查看攻略 ›</a>'+(id===2?'　<a class="jump" href="https://ticket.dpm.org.cn/">故宫官方预约 ↗</a>':'')+'</article>').join('')+'<a class="jump" href="#check">查看待办 ›</a>'
  q('#palaceTicket').textContent=state[2]?'上午票已确认。':'上午票待确认。'
  q('#palaceNote').textContent=state[2]?'19 日上午场已确认。':'计划 13 日查 19 日上午场两张余票。'
  q('#review p').textContent=pinned+'。故宫'+(state[2]?'已确认':'待预约')+'，南山雪票'+(state[26]?'已落实':'待购')+'。'
@@ -128,7 +131,7 @@ function board(){
  for(const [k,id] of [['day1',14],['day2',26],['day3',2]]){
   const link=q('#'+k+' .statusNote')||document.createElement('p')
   link.className='statusNote'
-  link.innerHTML='<a class="jump" href="#reserve">'+ticketNames[id]+' · '+(state[id]?'已落实':'待确认')+' ›</a>'
+  link.innerHTML='<a class="jump" href="#reserve-'+id+'">'+ticketNames[id]+' · '+(state[id]?'已落实':'待确认')+' ›</a>'
   q('#'+k+' h2').after(link)
  }
  for(let i=0;i<4;i++){
@@ -137,13 +140,13 @@ function board(){
   const id=[14,26,2,1][i],name=['长城票及缆车','南山票','故宫票','G17'][i]
   const mode=weather[i].mode
   const left=byDay[i].filter(k=>!state[k]).length
-  bar.innerHTML='<a href="#'+(i===3?'rail':'reserve')+'">'+name+' · '+(state[id]?'已确认':'待确认')+' ›</a><a data-day-check="'+i+'" href="#check">待办 '+left+' ›</a><a href="#risk">'+(mode===0?'天气待核':modes[mode])+' ›</a>'+(mode===2?'<div class="hint">备选提示 · '+weatherPlans[i][2]+' 下方保留原时间轴。</div>':'')
+  bar.innerHTML='<a href="#'+(i===3?'rail':'reserve-'+id)+'">'+name+' · '+(state[id]?'已确认':'待确认')+' ›</a><a data-day-check="'+i+'" href="#check">待办 '+left+' ›</a><a href="#risk">'+(mode===0?'天气待核':modes[mode])+' ›</a>'+(mode===2?'<div class="hint">备选提示 · '+weatherPlans[i][2]+' 下方保留原时间轴。</div>':'')
   section.querySelector('ol').before(bar)
  }
 }
 document.addEventListener('click',e=>{
  const anchor=e.target.closest('a[href="#check"]')
- if(anchor)selectedTasks=anchor.hasAttribute('data-day-check')?Number(anchor.dataset.dayCheck):-1
+ if(anchor&&!anchor.closest('#ticketBoard'))selectedTasks=anchor.hasAttribute('data-day-check')?Number(anchor.dataset.dayCheck):-1
  else if(e.target.hasAttribute('data-scope'))selectedTasks=Number(e.target.dataset.scope)
  else return
  board()
@@ -158,10 +161,18 @@ q('#reset').onclick=()=>{
  for(const i of ids)if(!pendingTickets.includes(i))state[i]=false
  persist();board()
 }
+function ticketView(){
+ const hold=location.hash.endsWith('reserve-hold')
+ q('#deposits').hidden=!hold
+ q('#ticketBoard').hidden=hold
+ q('#reserve h2').textContent=hold?'押金与退还':'场馆票务'
+ all('#ticketTabs a').forEach((a,i)=>i===Number(hold)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+}
 document.addEventListener('prepDay',e=>{
+ if(e.detail.current==='reserve'){ticketView();board()}
  if(e.detail.current==='risk'){weatherDay=e.detail.day;conditions()}
 })
-function refresh(){restore();packing();conditions();board();persist()}
+function refresh(){restore();ticketView();packing();conditions();board();persist()}
 document.addEventListener('prepRestore',refresh)
 refresh()
 })()

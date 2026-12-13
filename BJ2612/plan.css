@@ -300,3 +300,13 @@ body.folio.guide #detail .prepStats a{color:#f2faf7;background:#ffffff16;font-si
 @media(prefers-reduced-motion:no-preference){.prep button{transition:background .16s,color .16s}.prep button:active{opacity:.7}}
 .dayReady a{flex:auto;font-size:12px;padding-inline:3px}
 @media(max-width:359px){.dayReady a{font-size:11px}}
+
+#driveFocus article>a,#ticketTabs a{display:block;min-height:44px;line-height:24px;padding:10px 0}
+#driveFocus article>a+a{border-top:1px solid #e5ebe6}
+#ticketTabs a{flex:1;text-align:center;background:#e8eee9;border-radius:12px;font-size:14px}
+body.folio.guide #detail #ticketTabs a[aria-current],#ticketTabs a[aria-current]{color:white;background:#183e39}
+#ticketBoard p,#deposits p{font-size:14px;color:#536963}
+.holdLine{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:8px;align-items:center;margin:10px 0}
+#deposits input{min-width:0;width:100%;padding:8px;min-height:44px;border-radius:10px;border:1px solid #ccd8d1}
+#deposits .badHold input{border-color:#a34230}
+#deposits .badHold~#holdInfo{color:#a34230}
