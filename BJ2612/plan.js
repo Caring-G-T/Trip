@@ -4,7 +4,7 @@ const groups=[
  ['行程',{schedule:'时间轴',review:'总览'}],
  ['探索',{day1:'长城',day2:'滑雪',day3:'故宫',photo:'摄影',food:'美食'}],
  ['出行',{rail:'铁路',stay:'住宿',transport:'交通',reserve:'预约'}],
- ['账本',{budget:'两人预算',ledger:'实际记账'}],
+ ['账本',{wallet:'总览',ledger:'记账',budget:'预算'}],
  ['准备',{gear:'装备',check:'行前清单',risk:'天气应变'}]]
 const shots={'photo-day1':'长城','photo-day2':'南山','photo-day3':'古建','photo-gear':'设备','photo-presets':'调色','photo-cold':'低温',photolab:'预设实验室'}
 const today=Number(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'}).replaceAll('-',''))
@@ -69,7 +69,8 @@ function drive(key){
  }
  const add=node=>focus.append(node.cloneNode(true))
  const note=text=>{const p=document.createElement('p');p.textContent=text;focus.append(p)}
- q('#switcher').hidden=day===3
+ q('#switcher').hidden=day===3&&key!=='transport-cost'
+ q('#carQuote').open=key==='transport-cost'
  if(leg==='pick'){
   add(limits.querySelector('p'))
   pickup.querySelectorAll('p').forEach(add)
@@ -203,7 +204,7 @@ function arrangeGuide(){
  q('#secondary').setAttribute('aria-label','专题')
 }
 function syncGuide(current,day,nested,group){
- const guide=['day1','day2','day3','photo','food','rail','stay','transport','reserve'].includes(current)
+ const guide=['day1','day2','day3','photo','food','rail','stay','transport','reserve','wallet','ledger','budget'].includes(current)
  document.body.classList.toggle('guide',guide)
  q('.brand b').textContent=nested&&guide?groups[group][0]:'北京冬日'
  if(nested&&guide){
@@ -238,7 +239,7 @@ function draw(){
  const selected=part==='schedule'
  const current=selected&&wide.matches?['day1','day2','day3','rail'][day]:part
  const side=groups.find(([,map])=>Object.hasOwn(map,current))||groups[0]
- const homeKeys=['schedule',['day1','day2','day3','food'][day],folio&&day!==3?'transport':'rail','budget','gear']
+ const homeKeys=['schedule',['day1','day2','day3','food'][day],folio&&day!==3?'transport':'rail','wallet','gear']
  q('#primary').innerHTML=links(Object.fromEntries(groups.map(([label],i)=>[homeKeys[i],label])),homeKeys[group])
  all('#primary a').forEach((a,i)=>a.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i]}"/></svg>`))
  const nested=!wide.matches&&!selected
@@ -256,12 +257,12 @@ function draw(){
  q('.bar a').hidden=selected
  all('#schedule section').forEach((x,i)=>x.hidden=i!==day)
  all('#dates a').forEach((x,i)=>i===day?x.setAttribute('aria-current','date'):x.removeAttribute('aria-current'))
- all('#detail>section').forEach(x=>x.hidden=x.id!==(current==='ledger'?'budget':current))
+ all('#detail>section').forEach(x=>x.hidden=x.id!==current)
  document.body.classList.toggle('reading',!selected)
  spotlight()
  if(folio)syncGuide(current,day,nested,group)
  q('#detail').scrollTop=0
- if(current==='ledger')q('#ledger').scrollIntoView({block:'start'})
+ if(current==='ledger')document.dispatchEvent(new CustomEvent('bookDay',{detail:day}))
 }
 let saved=0
 document.addEventListener('click',e=>{
@@ -272,7 +273,7 @@ document.addEventListener('click',e=>{
  const change=/^d[0-3]$/.test(target)
  const reading=document.body.classList.contains('reading')
  if(!reading)saved=scrollY
- if(folio&&a.closest('#primary')&&a.hasAttribute('aria-current')&&reading){
+ if(target!=='wallet'&&folio&&a.closest('#primary')&&a.hasAttribute('aria-current')&&reading){
   if(wide.matches)q('#detail').scrollTop=0
   else window.scrollTo({top:0,behavior:'instant'})
   return
@@ -286,7 +287,7 @@ document.addEventListener('click',e=>{
  draw()
  if(change)q('.stream').scrollTop=0
  if(a.dataset.meal){const card=document.getElementById(a.dataset.meal);card.parentElement.querySelectorAll('.meal').forEach(x=>x.classList.toggle('picked',x===card));card.scrollIntoView({block:'start'});return}
- if(!wide.matches&&target!=='ledger')window.scrollTo({top:target==='schedule'?saved:0,behavior:'instant'})
+ if(!wide.matches)window.scrollTo({top:target==='schedule'?saved:0,behavior:'instant'})
 })
 addEventListener('popstate',draw)
 wide.addEventListener('change',draw)

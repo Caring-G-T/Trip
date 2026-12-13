@@ -232,3 +232,40 @@ body.folio:not(.reading),body.folio.guide{background:var(--sheet);color:var(--pi
 #keepRates,#reset{display:block;min-height:44px;padding:10px 12px;border-radius:12px;background:#183e39;color:white;margin-top:10px}
 #reset{background:#f5eee3;color:#823f28}
 #ledger input.money:invalid{outline:2px solid #a34230}
+
+/* Shared ledger surfaces */
+.book{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.book :is(button,input,select),.quote :is(input,select,button),#d3apply{min-height:44px;border-radius:12px}
+.book details,.book form{background:white;padding:12px 16px;border:1px solid #e6ebe4;border-radius:17px;margin:12px 0}
+.book summary{cursor:pointer}
+.book label,.quote label{display:block;font-size:14px;color:var(--quiet,#536963);margin:8px 0}
+.book :is(input,select),.quote :is(input,select){width:100%;padding:10px;border:1px solid #d8e2dd;background:#f8faf8;color:#183e39;font-size:16px;margin-top:4px}
+#detail #cash{font-size:32px;font-weight:600;letter-spacing:-.5px;border:0;border-radius:0;border-bottom:1px solid #cbdad3;padding:8px 0;background:white}
+.bookPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+.bookPair a{padding-block:11px}
+#expense{scroll-margin-top:calc(76px + env(safe-area-inset-top))}
+#detail #walletHero{padding:20px;border-radius:20px;background:linear-gradient(120deg,#143c39,#2d5950);color:white;margin-top:8px}
+#detail #walletHero small{display:block;color:#d1e6dd;font-size:13px;font-weight:450}
+#walletHero strong{display:block;font-size:clamp(28px,8vw,38px);letter-spacing:-1px;line-height:1.5}
+#walletHero>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid #ffffff30;margin-top:12px;padding-top:14px}
+#walletHero b{font-size:17px}
+body.folio.guide #detail #walletHero a,.shell #walletHero a{display:block;color:#ffdeba;font-size:13px;padding:14px 0 0;font-weight:450}
+.book button,.quote button{border:0;background:#e8eee9;color:#183e39;margin:4px 4px 4px 0}
+body.folio.guide #detail #wallet .addEntry,.shell #wallet .addEntry,#writeCost,#useRooms,#useSki,#d3apply{display:block;text-align:center;background:#183e39;color:white;border:0;border-radius:14px;font-size:16px;font-weight:600;width:100%;margin:14px 0;padding:12px}
+.book :is(button,a):active{opacity:.68}
+.costBar{display:grid;grid-template-columns:minmax(54px,auto) 1fr auto;gap:12px;align-items:center;min-height:34px;font-size:14px}
+.costBar i,.costBar em{display:block;height:6px;border-radius:8px;background:#ebefec}
+.costBar em{background:#508278}
+#categories em{background:#b56749}
+.bookRow,#limits label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #e5ebe6}
+.bookRow:last-child,#limits label:last-child{border:0}
+#detail .bookRow small{display:block;font-weight:400;color:#63766f}
+.bookRow>div:last-child{text-align:right;flex-shrink:0}
+.bookRow button{padding:6px;background:none;margin:0;font-size:14px}
+.bookRow button[data-action]{color:#a34230}
+#limits input{width:44%;text-align:right;margin:0}
+#limits input:invalid{outline:2px solid #a34230}
+#bookMsg{color:#325e52;font-size:14px}
+#detail #switcher #carCalc{padding:0;border:none}
+#detail .book #balance{margin-bottom:16px}
+@media(prefers-reduced-motion:no-preference){.book :is(button,a){transition:opacity .15s ease}}
